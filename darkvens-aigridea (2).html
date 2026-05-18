@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DarkvensAIGridEA — AI Precision. Institutional Power.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root {
+  --neon-blue: #00d4ff;
+  --neon-purple: #9d00ff;
+  --neon-cyan: #00ffea;
+  --neon-gold: #ffd700;
+  --deep-black: #010109;
+  --card-bg: rgba(8, 10, 30, 0.7);
+  --border-glow: rgba(0, 212, 255, 0.3);
+  --text-primary: #e8f4ff;
+  --text-secondary: #7ab8d0;
+  --font-display: 'Orbitron', monospace;
+  --font-body: 'Rajdhani', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--deep-black);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── CUSTOM CURSOR ── */
+#cursor { position:fixed; width:12px; height:12px; background:var(--neon-blue); border-radius:50%; pointer-events:none; z-index:9999; transform:translate(-50%,-50%); transition:transform .1s; mix-blend-mode:screen; }
+#cursor-ring { position:fixed; width:36px; height:36px; border:1px solid rgba(0,212,255,0.5); border-radius:50%; pointer-events:none; z-index:9998; transform:translate(-50%,-50%); transition:transform .15s, width .2s, height .2s; }
+
+/* ── PARTICLES CANVAS ── */
+#particles { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; }
+
+/* ── MOUSE LIGHT ── */
+#mouse-light { position:fixed; width:600px; height:600px; border-radius:50%; background:radial-gradient(circle, rgba(0,180,255,0.06) 0%, transparent 70%); pointer-events:none; z-index:1; transform:translate(-50%,-50%); transition:opacity .3s; }
+
+/* ── LOADING SCREEN ── */
+#loader {
+  position:fixed; inset:0; background:var(--deep-black); z-index:10000;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  transition:opacity .8s, visibility .8s;
+}
+#loader.hide { opacity:0; visibility:hidden; }
+.loader-logo { font-family:var(--font-display); font-size:clamp(1.2rem,3vw,2rem); color:var(--neon-blue); letter-spacing:.2em; margin-bottom:2rem; animation:pulse 1.5s infinite; }
+.loader-bar { width:300px; height:2px; background:rgba(0,212,255,0.15); border-radius:2px; overflow:hidden; }
+.loader-fill { height:100%; background:linear-gradient(90deg,var(--neon-purple),var(--neon-blue),var(--neon-cyan)); animation:loadfill 2.5s ease-in-out forwards; }
+@keyframes loadfill { 0%{width:0} 100%{width:100%} }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+
+/* ── HEADER / NAV ── */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:1000;
+  padding:1rem 2rem; display:flex; align-items:center; justify-content:space-between;
+  background:rgba(1,1,15,0.85); backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(0,212,255,0.1);
+  transition:all .3s;
+}
+nav.scrolled { padding:.7rem 2rem; border-bottom-color:rgba(0,212,255,0.25); }
+.nav-logo { font-family:var(--font-display); font-size:1.1rem; font-weight:900; color:var(--neon-blue); letter-spacing:.08em; text-shadow:0 0 20px rgba(0,212,255,0.5); }
+.nav-logo span { color:var(--neon-purple); }
+.nav-links { display:flex; gap:2rem; list-style:none; }
+.nav-links a { color:var(--text-secondary); font-family:var(--font-body); font-size:.9rem; letter-spacing:.1em; text-transform:uppercase; text-decoration:none; transition:color .2s; }
+.nav-links a:hover { color:var(--neon-blue); text-shadow:0 0 10px var(--neon-blue); }
+.nav-cta { background:linear-gradient(135deg,var(--neon-purple),var(--neon-blue)); border:none; padding:.5rem 1.2rem; border-radius:4px; font-family:var(--font-display); font-size:.75rem; color:#fff; cursor:pointer; letter-spacing:.1em; transition:all .3s; }
+.nav-cta:hover { box-shadow:0 0 20px rgba(0,212,255,0.5); transform:translateY(-1px); }
+.hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; }
+.hamburger span { width:24px; height:2px; background:var(--neon-blue); display:block; }
+
+/* ── SECTIONS BASE ── */
+section { position:relative; z-index:10; }
+
+/* ── HERO ── */
+#hero {
+  min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; padding:6rem 1.5rem 4rem; overflow:hidden;
+  background:radial-gradient(ellipse at 50% 0%, rgba(0,100,255,0.08) 0%, transparent 60%),
+             radial-gradient(ellipse at 80% 50%, rgba(157,0,255,0.05) 0%, transparent 50%);
+}
+.hero-chart-bg { position:absolute; inset:0; opacity:.12; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900'%3E%3Cpolyline points='0,700 80,600 160,650 240,500 320,550 400,400 480,450 560,300 640,350 720,250 800,300 880,200 960,280 1040,150 1120,220 1200,100 1280,180 1360,80 1440,120' fill='none' stroke='%2300d4ff' stroke-width='2'/%3E%3Cpolyline points='0,750 80,680 160,700 240,580 320,620 400,480 480,510 560,370 640,400 720,310 800,360 880,260 960,330 1040,200 1120,270 1200,160 1280,230 1360,130 1440,170' fill='none' stroke='%239d00ff' stroke-width='1.5'/%3E%3C/svg%3E") center/cover; animation:chartShift 8s ease-in-out infinite alternate; }
+@keyframes chartShift { 0%{transform:translateX(-20px)} 100%{transform:translateX(20px)} }
+
+/* Candles behind hero */
+.candles { position:absolute; bottom:0; left:0; right:0; display:flex; align-items:flex-end; justify-content:center; gap:8px; padding:0 2rem; opacity:.08; }
+.candle { display:flex; flex-direction:column; align-items:center; gap:0; }
+.candle-body { width:14px; border-radius:2px; animation:candleFlicker 3s ease-in-out infinite; }
+.candle-wick { width:2px; background:#7ab8d0; }
+.candle.bull .candle-body { background:var(--neon-cyan); }
+.candle.bear .candle-body { background:var(--neon-purple); }
+@keyframes candleFlicker { 0%,100%{opacity:1} 50%{opacity:.6} }
+
+.hero-badge { display:inline-flex; align-items:center; gap:.5rem; background:rgba(0,212,255,0.08); border:1px solid rgba(0,212,255,0.25); border-radius:100px; padding:.35rem 1rem; font-family:var(--font-mono); font-size:.7rem; color:var(--neon-blue); letter-spacing:.12em; margin-bottom:1.5rem; animation:fadeSlideDown .8s ease both; }
+.hero-badge::before { content:''; width:6px; height:6px; background:var(--neon-cyan); border-radius:50%; animation:blink 1.2s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+@keyframes fadeSlideDown { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+
+.hero-title { font-family:var(--font-display); font-size:clamp(2rem,6vw,5.5rem); font-weight:900; line-height:1.05; letter-spacing:-.01em; margin-bottom:1.2rem; animation:fadeSlideUp .9s .2s ease both; }
+.hero-title .line1 { display:block; background:linear-gradient(90deg,var(--neon-blue),var(--neon-cyan)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.hero-title .line2 { display:block; color:var(--text-primary); font-size:.7em; font-weight:400; letter-spacing:.02em; }
+@keyframes fadeSlideUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+
+.hero-sub { font-size:clamp(1rem,2vw,1.2rem); color:var(--text-secondary); max-width:600px; margin:0 auto 2.5rem; line-height:1.7; animation:fadeSlideUp 1s .4s ease both; }
+
+.hero-stats { display:flex; gap:2rem; justify-content:center; flex-wrap:wrap; margin-bottom:3rem; animation:fadeSlideUp 1s .6s ease both; }
+.stat-card { background:var(--card-bg); border:1px solid var(--border-glow); border-radius:12px; padding:1rem 1.5rem; text-align:center; backdrop-filter:blur(10px); position:relative; overflow:hidden; }
+.stat-card::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(0,212,255,0.05),transparent); }
+.stat-val { font-family:var(--font-display); font-size:1.8rem; font-weight:900; color:var(--neon-cyan); text-shadow:0 0 15px rgba(0,255,234,0.5); display:block; }
+.stat-lbl { font-size:.75rem; color:var(--text-secondary); letter-spacing:.1em; text-transform:uppercase; }
+
+.hero-btns { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; animation:fadeSlideUp 1s .8s ease both; }
+.btn-primary { background:linear-gradient(135deg,#0090ff,#7000ee); border:none; padding:.9rem 2.2rem; border-radius:6px; font-family:var(--font-display); font-size:.75rem; font-weight:700; color:#fff; cursor:pointer; letter-spacing:.12em; text-transform:uppercase; text-decoration:none; transition:all .3s; position:relative; overflow:hidden; }
+.btn-primary::after { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(255,255,255,.15),transparent); opacity:0; transition:.3s; }
+.btn-primary:hover { box-shadow:0 0 30px rgba(0,144,255,0.5),0 0 60px rgba(112,0,238,0.2); transform:translateY(-2px); }
+.btn-primary:hover::after { opacity:1; }
+.btn-outline { background:transparent; border:1px solid var(--neon-blue); padding:.9rem 2.2rem; border-radius:6px; font-family:var(--font-display); font-size:.75rem; font-weight:700; color:var(--neon-blue); cursor:pointer; letter-spacing:.12em; text-transform:uppercase; text-decoration:none; transition:all .3s; }
+.btn-outline:hover { background:rgba(0,212,255,0.08); box-shadow:0 0 20px rgba(0,212,255,0.3); transform:translateY(-2px); }
+.btn-tg { background:linear-gradient(135deg,#0088cc,#005f99); border:none; padding:.9rem 2.2rem; border-radius:6px; font-family:var(--font-display); font-size:.75rem; font-weight:700; color:#fff; cursor:pointer; letter-spacing:.12em; text-transform:uppercase; text-decoration:none; transition:all .3s; }
+.btn-tg:hover { box-shadow:0 0 20px rgba(0,136,204,0.5); transform:translateY(-2px); }
+
+/* ── FLOATING ORBS ── */
+.orb { position:absolute; border-radius:50%; filter:blur(80px); pointer-events:none; animation:orbFloat 8s ease-in-out infinite; }
+.orb1 { width:400px; height:400px; background:rgba(0,100,255,0.06); top:-100px; right:-100px; animation-delay:0s; }
+.orb2 { width:300px; height:300px; background:rgba(157,0,255,0.07); bottom:0; left:-100px; animation-delay:-3s; }
+@keyframes orbFloat { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-30px) scale(1.05)} }
+
+/* ── SECTION HEADINGS ── */
+.section-label { font-family:var(--font-mono); font-size:.7rem; color:var(--neon-blue); letter-spacing:.25em; text-transform:uppercase; margin-bottom:.75rem; display:flex; align-items:center; gap:.5rem; justify-content:center; }
+.section-label::before,.section-label::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,transparent,var(--neon-blue)); max-width:60px; }
+.section-title { font-family:var(--font-display); font-size:clamp(1.6rem,4vw,3rem); font-weight:900; letter-spacing:-.01em; margin-bottom:1rem; }
+.section-sub { color:var(--text-secondary); max-width:580px; margin:0 auto; line-height:1.7; font-size:1rem; }
+.section-head { text-align:center; margin-bottom:4rem; }
+
+/* ── ABOUT ── */
+#about { padding:7rem 2rem; }
+.about-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1.5rem; max-width:1200px; margin:0 auto; }
+.about-item { background:var(--card-bg); border:1px solid rgba(0,212,255,0.12); border-radius:16px; padding:1.8rem; backdrop-filter:blur(10px); transition:all .3s; position:relative; overflow:hidden; }
+.about-item::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--neon-blue),transparent); opacity:0; transition:.3s; }
+.about-item:hover { border-color:rgba(0,212,255,0.35); transform:translateY(-4px); box-shadow:0 20px 40px rgba(0,0,0,0.4),0 0 20px rgba(0,212,255,0.08); }
+.about-item:hover::before { opacity:1; }
+.about-icon { font-size:2rem; margin-bottom:1rem; display:block; }
+.about-item h3 { font-family:var(--font-display); font-size:.85rem; color:var(--neon-blue); letter-spacing:.1em; margin-bottom:.5rem; }
+.about-item p { font-size:.9rem; color:var(--text-secondary); line-height:1.6; }
+
+/* ── FEATURES ── */
+#features { padding:7rem 2rem; background:radial-gradient(ellipse at 50% 50%,rgba(0,60,120,0.06),transparent 70%); }
+.features-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:1.2rem; max-width:1200px; margin:0 auto; }
+.feat-card { background:var(--card-bg); border:1px solid rgba(157,0,255,0.15); border-radius:14px; padding:1.6rem; backdrop-filter:blur(10px); transition:all .3s; position:relative; overflow:hidden; cursor:default; }
+.feat-card:hover { border-color:rgba(157,0,255,0.5); transform:translateY(-5px) scale(1.02); box-shadow:0 20px 40px rgba(0,0,0,0.5),0 0 30px rgba(157,0,255,0.15); }
+.feat-card:hover .feat-glow { opacity:1; }
+.feat-glow { position:absolute; inset:0; background:radial-gradient(circle at 50% 0%,rgba(157,0,255,0.1),transparent 60%); opacity:0; transition:.3s; }
+.feat-icon { font-size:2rem; margin-bottom:1rem; }
+.feat-card h3 { font-family:var(--font-display); font-size:.78rem; color:var(--text-primary); letter-spacing:.08em; margin-bottom:.4rem; }
+.feat-card p { font-size:.82rem; color:var(--text-secondary); line-height:1.5; }
+
+/* ── PERFORMANCE ── */
+#performance { padding:7rem 2rem; }
+.perf-inner { max-width:1100px; margin:0 auto; }
+.perf-stats { display:flex; gap:2rem; justify-content:center; flex-wrap:wrap; margin-bottom:4rem; }
+.perf-stat { text-align:center; }
+.perf-ring { width:120px; height:120px; position:relative; margin:0 auto 1rem; }
+.perf-ring svg { transform:rotate(-90deg); }
+.perf-ring circle.bg { fill:none; stroke:rgba(0,212,255,0.1); stroke-width:6; }
+.perf-ring circle.fg { fill:none; stroke-width:6; stroke-linecap:round; transition:stroke-dashoffset 2s ease; }
+.perf-ring.blue .fg { stroke:var(--neon-blue); filter:drop-shadow(0 0 4px var(--neon-blue)); }
+.perf-ring.purple .fg { stroke:var(--neon-purple); filter:drop-shadow(0 0 4px var(--neon-purple)); }
+.perf-ring.cyan .fg { stroke:var(--neon-cyan); filter:drop-shadow(0 0 4px var(--neon-cyan)); }
+.perf-pct { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-size:1.3rem; font-weight:900; color:var(--text-primary); }
+.perf-stat p { font-size:.85rem; color:var(--text-secondary); letter-spacing:.1em; text-transform:uppercase; }
+.chart-area { background:var(--card-bg); border:1px solid var(--border-glow); border-radius:16px; padding:2rem; backdrop-filter:blur(10px); }
+.chart-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem; }
+.chart-header h3 { font-family:var(--font-display); font-size:.9rem; color:var(--neon-blue); letter-spacing:.1em; }
+.chart-badge { background:rgba(0,255,100,0.12); border:1px solid rgba(0,255,100,0.3); border-radius:100px; padding:.25rem .75rem; font-size:.7rem; color:#00ff64; font-family:var(--font-mono); }
+#growthChart { width:100%; height:220px; }
+
+/* ── PRICING ── */
+#pricing { padding:7rem 2rem; background:radial-gradient(ellipse at 50% 100%,rgba(100,0,200,0.06),transparent 60%); }
+.pricing-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:2rem; max-width:1000px; margin:0 auto; }
+.price-card { background:var(--card-bg); border:1px solid rgba(0,212,255,0.15); border-radius:20px; padding:2.5rem 2rem; backdrop-filter:blur(15px); position:relative; overflow:hidden; transition:all .3s; }
+.price-card:hover { transform:translateY(-6px); }
+.price-card.featured { border-color:rgba(157,0,255,0.5); box-shadow:0 0 40px rgba(157,0,255,0.2),0 0 80px rgba(0,100,255,0.1); animation:featurePulse 3s ease-in-out infinite; }
+@keyframes featurePulse { 0%,100%{box-shadow:0 0 40px rgba(157,0,255,0.2),0 0 80px rgba(0,100,255,0.1)} 50%{box-shadow:0 0 60px rgba(157,0,255,0.35),0 0 100px rgba(0,100,255,0.15)} }
+.price-card.featured::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,var(--neon-purple),var(--neon-blue),var(--neon-cyan)); }
+.price-badge { position:absolute; top:1.2rem; right:1.2rem; background:linear-gradient(135deg,var(--neon-purple),var(--neon-blue)); border-radius:100px; padding:.25rem .8rem; font-family:var(--font-mono); font-size:.65rem; color:#fff; letter-spacing:.08em; }
+.price-plan { font-family:var(--font-mono); font-size:.7rem; color:var(--neon-blue); letter-spacing:.2em; text-transform:uppercase; margin-bottom:1rem; }
+.price-amount { font-family:var(--font-display); font-size:3rem; font-weight:900; color:var(--text-primary); line-height:1; margin-bottom:.25rem; }
+.price-amount span { font-size:1.2rem; vertical-align:top; margin-top:.5rem; display:inline-block; color:var(--text-secondary); }
+.price-period { font-size:.85rem; color:var(--text-secondary); margin-bottom:2rem; }
+.price-features { list-style:none; margin-bottom:2rem; display:flex; flex-direction:column; gap:.75rem; }
+.price-features li { font-size:.9rem; color:var(--text-secondary); display:flex; align-items:center; gap:.6rem; }
+.price-features li::before { content:'◆'; color:var(--neon-blue); font-size:.6rem; flex-shrink:0; }
+.featured .price-features li::before { color:var(--neon-purple); }
+.btn-buy { display:block; text-align:center; width:100%; padding:.9rem; border-radius:8px; font-family:var(--font-display); font-size:.75rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; cursor:pointer; text-decoration:none; transition:all .3s; border:none; }
+.btn-buy-outline { background:transparent; border:1px solid var(--neon-blue); color:var(--neon-blue); }
+.btn-buy-outline:hover { background:rgba(0,212,255,0.1); box-shadow:0 0 20px rgba(0,212,255,0.3); }
+.btn-buy-filled { background:linear-gradient(135deg,var(--neon-purple),var(--neon-blue)); color:#fff; }
+.btn-buy-filled:hover { box-shadow:0 0 30px rgba(157,0,255,0.5),0 0 60px rgba(0,100,255,0.2); transform:translateY(-1px); }
+
+/* ── PAYMENT ── */
+#payment { padding:7rem 2rem; }
+.payment-box { max-width:550px; margin:0 auto; background:var(--card-bg); border:1px solid rgba(0,212,255,0.25); border-radius:24px; padding:3rem 2.5rem; backdrop-filter:blur(20px); position:relative; overflow:hidden; box-shadow:0 0 60px rgba(0,100,255,0.1); }
+.payment-box::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,var(--neon-blue),var(--neon-purple),var(--neon-cyan)); }
+.payment-title { font-family:var(--font-display); font-size:1.1rem; color:var(--text-primary); letter-spacing:.1em; text-align:center; margin-bottom:2rem; }
+.payment-warning { background:rgba(255,165,0,0.08); border:1px solid rgba(255,165,0,0.3); border-radius:10px; padding:1rem 1.2rem; margin-bottom:2rem; display:flex; align-items:center; gap:.75rem; }
+.payment-warning .w-icon { font-size:1.2rem; flex-shrink:0; }
+.payment-warning p { font-size:.82rem; color:#ffb347; line-height:1.5; }
+.qr-box { display:flex; flex-direction:column; align-items:center; gap:1.5rem; margin-bottom:2rem; }
+#qrcode { background:#fff; padding:12px; border-radius:12px; display:inline-block; }
+.wallet-addr { font-family:var(--font-mono); font-size:.68rem; color:var(--neon-cyan); word-break:break-all; text-align:center; background:rgba(0,255,234,0.05); border:1px solid rgba(0,255,234,0.2); border-radius:8px; padding:.75rem 1rem; width:100%; }
+.copy-btn { background:linear-gradient(135deg,rgba(0,212,255,0.15),rgba(157,0,255,0.15)); border:1px solid var(--border-glow); border-radius:8px; padding:.65rem 1.5rem; font-family:var(--font-display); font-size:.7rem; color:var(--neon-blue); cursor:pointer; letter-spacing:.1em; transition:all .3s; width:100%; }
+.copy-btn:hover { background:rgba(0,212,255,0.2); box-shadow:0 0 15px rgba(0,212,255,0.3); }
+.copy-btn.copied { color:var(--neon-cyan); border-color:var(--neon-cyan); }
+.payment-steps { margin-top:2rem; display:flex; flex-direction:column; gap:.8rem; }
+.payment-step { display:flex; align-items:flex-start; gap:.8rem; }
+.step-num { width:24px; height:24px; background:linear-gradient(135deg,var(--neon-purple),var(--neon-blue)); border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:.65rem; color:#fff; flex-shrink:0; }
+.payment-step p { font-size:.85rem; color:var(--text-secondary); line-height:1.5; }
+.tg-activate-btn { display:block; text-align:center; margin-top:2rem; background:linear-gradient(135deg,#0088cc,#005f99); border:none; padding:1rem; border-radius:10px; font-family:var(--font-display); font-size:.75rem; color:#fff; letter-spacing:.12em; cursor:pointer; transition:all .3s; text-decoration:none; }
+.tg-activate-btn:hover { box-shadow:0 0 25px rgba(0,136,204,0.5); transform:translateY(-2px); }
+
+/* ── PLAN SELECT in payment ── */
+.plan-select { display:flex; gap:.75rem; margin-bottom:2rem; }
+.plan-opt { flex:1; background:rgba(0,212,255,0.04); border:1px solid rgba(0,212,255,0.15); border-radius:10px; padding:.75rem .5rem; text-align:center; cursor:pointer; transition:all .3s; }
+.plan-opt.active { border-color:var(--neon-blue); background:rgba(0,212,255,0.1); box-shadow:0 0 15px rgba(0,212,255,0.2); }
+.plan-opt .p-name { font-family:var(--font-display); font-size:.65rem; color:var(--text-primary); display:block; margin-bottom:.25rem; }
+.plan-opt .p-price { font-family:var(--font-mono); font-size:.8rem; color:var(--neon-blue); display:block; }
+
+/* ── TESTIMONIALS ── */
+#testimonials { padding:7rem 2rem; }
+.testi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1.5rem; max-width:1100px; margin:0 auto; }
+.testi-card { background:var(--card-bg); border:1px solid rgba(0,212,255,0.1); border-radius:16px; padding:2rem; backdrop-filter:blur(10px); transition:all .3s; }
+.testi-card:hover { border-color:rgba(0,212,255,0.3); transform:translateY(-4px); }
+.testi-stars { color:var(--neon-gold); font-size:1rem; margin-bottom:1rem; letter-spacing:.1em; }
+.testi-text { font-size:.95rem; color:var(--text-secondary); line-height:1.7; font-style:italic; margin-bottom:1.5rem; }
+.testi-author { display:flex; align-items:center; gap:.75rem; }
+.testi-avatar { width:44px; height:44px; border-radius:50%; background:linear-gradient(135deg,var(--neon-purple),var(--neon-blue)); display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-size:.85rem; color:#fff; font-weight:900; }
+.testi-name { font-family:var(--font-display); font-size:.75rem; color:var(--text-primary); letter-spacing:.08em; }
+.testi-loc { font-size:.75rem; color:var(--text-secondary); }
+
+/* ── SOCIAL ── */
+#social { padding:5rem 2rem; text-align:center; }
+.social-grid { display:flex; gap:1.2rem; justify-content:center; flex-wrap:wrap; margin-top:3rem; }
+.soc-btn { display:flex; align-items:center; gap:.6rem; padding:.9rem 1.6rem; border-radius:12px; font-family:var(--font-display); font-size:.72rem; letter-spacing:.1em; text-decoration:none; transition:all .3s; border:1px solid; }
+.soc-btn:hover { transform:translateY(-3px); }
+.soc-instagram { color:#e1306c; border-color:rgba(225,48,108,0.3); background:rgba(225,48,108,0.06); }
+.soc-instagram:hover { box-shadow:0 0 20px rgba(225,48,108,0.4); border-color:rgba(225,48,108,0.6); }
+.soc-tiktok { color:#fff; border-color:rgba(255,255,255,0.2); background:rgba(255,255,255,0.04); }
+.soc-tiktok:hover { box-shadow:0 0 20px rgba(255,255,255,0.2); }
+.soc-youtube { color:#ff0000; border-color:rgba(255,0,0,0.3); background:rgba(255,0,0,0.06); }
+.soc-youtube:hover { box-shadow:0 0 20px rgba(255,0,0,0.4); border-color:rgba(255,0,0,0.6); }
+.soc-telegram { color:#0088cc; border-color:rgba(0,136,204,0.3); background:rgba(0,136,204,0.06); }
+.soc-telegram:hover { box-shadow:0 0 20px rgba(0,136,204,0.4); }
+.soc-discord { color:#5865f2; border-color:rgba(88,101,242,0.3); background:rgba(88,101,242,0.06); }
+.soc-discord:hover { box-shadow:0 0 20px rgba(88,101,242,0.4); }
+
+/* ── FAQ ── */
+#faq { padding:7rem 2rem; }
+.faq-inner { max-width:800px; margin:0 auto; display:flex; flex-direction:column; gap:1rem; }
+.faq-item { background:var(--card-bg); border:1px solid rgba(0,212,255,0.1); border-radius:12px; overflow:hidden; backdrop-filter:blur(10px); transition:all .3s; }
+.faq-item.open { border-color:rgba(0,212,255,0.3); }
+.faq-q { padding:1.4rem 1.8rem; font-family:var(--font-display); font-size:.82rem; color:var(--text-primary); letter-spacing:.06em; cursor:pointer; display:flex; justify-content:space-between; align-items:center; }
+.faq-q .faq-icon { color:var(--neon-blue); transition:.3s; font-size:1.1rem; }
+.faq-item.open .faq-icon { transform:rotate(45deg); }
+.faq-a { padding:0 1.8rem; max-height:0; overflow:hidden; transition:all .35s ease; font-size:.9rem; color:var(--text-secondary); line-height:1.7; }
+.faq-item.open .faq-a { max-height:200px; padding:0 1.8rem 1.4rem; }
+
+/* ── FOOTER ── */
+footer { padding:5rem 2rem 2rem; border-top:1px solid rgba(0,212,255,0.1); }
+.footer-inner { max-width:1200px; margin:0 auto; }
+.footer-top { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:3rem; margin-bottom:4rem; }
+.footer-brand h2 { font-family:var(--font-display); font-size:1.2rem; color:var(--neon-blue); letter-spacing:.1em; margin-bottom:.75rem; }
+.footer-brand h2 span { color:var(--neon-purple); }
+.footer-brand p { font-size:.85rem; color:var(--text-secondary); line-height:1.7; max-width:300px; margin-bottom:1.5rem; }
+.footer-col h4 { font-family:var(--font-display); font-size:.75rem; color:var(--text-primary); letter-spacing:.15em; text-transform:uppercase; margin-bottom:1.2rem; }
+.footer-col ul { list-style:none; display:flex; flex-direction:column; gap:.7rem; }
+.footer-col ul a { font-size:.85rem; color:var(--text-secondary); text-decoration:none; transition:.2s; }
+.footer-col ul a:hover { color:var(--neon-blue); }
+.footer-social { display:flex; gap:.75rem; }
+.fsoc { width:36px; height:36px; border:1px solid rgba(0,212,255,0.2); border-radius:8px; display:flex; align-items:center; justify-content:center; color:var(--text-secondary); text-decoration:none; font-size:1rem; transition:.3s; }
+.fsoc:hover { border-color:var(--neon-blue); color:var(--neon-blue); box-shadow:0 0 10px rgba(0,212,255,0.3); }
+.footer-bottom { border-top:1px solid rgba(0,212,255,0.08); padding-top:2rem; display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem; }
+.footer-copy { font-size:.78rem; color:var(--text-secondary); }
+.footer-disclaimer { font-size:.72rem; color:rgba(120,140,160,0.6); max-width:600px; line-height:1.5; }
+
+/* ── SCROLL REVEAL ── */
+.reveal { opacity:0; transform:translateY(30px); transition:opacity .7s ease, transform .7s ease; }
+.reveal.visible { opacity:1; transform:none; }
+
+/* ── MOBILE NAV ── */
+.mobile-menu { display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(1,1,20,0.98); z-index:999; flex-direction:column; align-items:center; justify-content:center; gap:2.5rem; }
+.mobile-menu.open { display:flex; }
+.mobile-menu a { font-family:var(--font-display); font-size:1rem; color:var(--text-primary); text-decoration:none; letter-spacing:.15em; }
+.mobile-close { position:absolute; top:1.5rem; right:2rem; color:var(--neon-blue); font-size:1.5rem; cursor:pointer; background:none; border:none; }
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .footer-top{grid-template-columns:1fr 1fr;}
+  .footer-brand{grid-column:1/-1;}
+}
+@media(max-width:700px){
+  .nav-links,.nav-cta{display:none;}
+  .hamburger{display:flex;}
+  .hero-stats{gap:1rem;}
+  .stat-card{padding:.75rem 1rem;}
+  .stat-val{font-size:1.4rem;}
+  .footer-top{grid-template-columns:1fr;}
+  .footer-bottom{flex-direction:column;}
+  .plan-select{flex-direction:column;}
+}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<canvas id="particles"></canvas>
+<div id="mouse-light"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">DARKVENS<span style="color:var(--neon-purple)">AI</span>GRIDEA</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+  <p style="font-family:var(--font-mono);font-size:.65rem;color:var(--text-secondary);margin-top:1rem;letter-spacing:.2em;">INITIALIZING SYSTEM...</p>
+</div>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <div class="nav-logo">DARKVENS<span>AI</span>GRIDEA</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#performance">Performance</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+  <button class="nav-cta" onclick="scrollTo('#pricing')">Get EA Now</button>
+  <div class="hamburger" onclick="openMobileMenu()"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" onclick="closeMobileMenu()">✕</button>
+  <a href="#about" onclick="closeMobileMenu()">About</a>
+  <a href="#features" onclick="closeMobileMenu()">Features</a>
+  <a href="#performance" onclick="closeMobileMenu()">Performance</a>
+  <a href="#pricing" onclick="closeMobileMenu()">Pricing</a>
+  <a href="#faq" onclick="closeMobileMenu()">FAQ</a>
+  <a href="#payment" onclick="closeMobileMenu()" style="color:var(--neon-blue)">Buy Now</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="hero-chart-bg"></div>
+  <div class="candles" id="candlesBg"></div>
+
+  <div class="hero-badge">🟢 LIVE — AI GRID TRADING ACTIVE</div>
+  <h1 class="hero-title">
+    <span class="line1">Next Generation<br>AI Grid Trading System</span>
+    <span class="line2">Automated Trading Beyond Human Limits</span>
+  </h1>
+  <p class="hero-sub">DarkvensAIGridEA harnesses institutional-grade artificial intelligence to execute precision grid strategies on MT5 — fully automated, 24/7, optimized for Gold &amp; Forex pairs.</p>
+
+  <div class="hero-stats">
+    <div class="stat-card">
+      <span class="stat-val" data-count="87">0</span>
+      <span class="stat-lbl">Win Rate %</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-val" data-count="24">0</span>
+      <span class="stat-lbl">Hrs/Day Active</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-val" data-count="5">0</span>
+      <span class="stat-lbl">Min Drawdown %</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-val" data-count="1200">0</span>
+      <span class="stat-lbl">Active Users</span>
+    </div>
+  </div>
+
+  <div class="hero-btns">
+    <a href="#pricing" class="btn-primary">⚡ Buy Now</a>
+    <a href="#performance" class="btn-outline">📊 View Results</a>
+    <a href="https://t.me/darkvensea" target="_blank" class="btn-tg">✈ Join Telegram</a>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-head reveal">
+    <div class="section-label">// ABOUT THE EA</div>
+    <h2 class="section-title">What Makes <span style="color:var(--neon-blue)">DarkvensAI</span> Different?</h2>
+    <p class="section-sub">A fully autonomous trading engine engineered for consistency, precision, and institutional-level performance.</p>
+  </div>
+  <div class="about-grid">
+    <div class="about-item reveal"><span class="about-icon">🤖</span><h3>AI-Powered Grid Trading</h3><p>Adaptive neural-based grid logic that adjusts dynamically to market volatility and momentum shifts.</p></div>
+    <div class="about-item reveal"><span class="about-icon">🛡</span><h3>Smart Risk Management</h3><p>Built-in capital protection with multi-layered risk controls, ensuring drawdown stays minimal even in volatile markets.</p></div>
+    <div class="about-item reveal"><span class="about-icon">📈</span><h3>Dynamic Lot System</h3><p>Auto-calculates lot sizes based on your account balance, ensuring consistent risk-to-reward across all trades.</p></div>
+    <div class="about-item reveal"><span class="about-icon">⚡</span><h3>Automatic Entries &amp; Exits</h3><p>Zero manual intervention needed. The EA handles everything — entry, grid placement, recovery, and take profit.</p></div>
+    <div class="about-item reveal"><span class="about-icon">📱</span><h3>MT5 Compatible</h3><p>Fully coded for MetaTrader 5. Install once, configure once, and let it trade for you around the clock.</p></div>
+    <div class="about-item reveal"><span class="about-icon">🟢</span><h3>Beginner Friendly</h3><p>No trading knowledge required. Plug-and-play setup with a detailed onboarding guide and VIP support.</p></div>
+    <div class="about-item reveal"><span class="about-icon">🥇</span><h3>Gold &amp; Forex Optimized</h3><p>Fine-tuned for XAUUSD, EURUSD, GBPUSD, and major currency pairs for maximum profitability.</p></div>
+    <div class="about-item reveal"><span class="about-icon">⚙️</span><h3>VPS Friendly &amp; 24/7</h3><p>Lightweight and stable — runs effortlessly on any VPS. Never miss a trade, even while you sleep.</p></div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-head reveal">
+    <div class="section-label">// CORE FEATURES</div>
+    <h2 class="section-title">Engineered to <span style="color:var(--neon-purple)">Outperform</span></h2>
+    <p class="section-sub">Every feature designed with one goal: consistent, institutional-grade trading profits.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feat-card reveal"><div class="feat-glow"></div><div class="feat-icon">🧠</div><h3>AI Market Analysis</h3><p>Real-time pattern recognition and trend detection using machine learning models.</p></div>
+    <div class="feat-card reveal"><div class="feat-glow"></div><div class="feat-icon">🔄</div><h3>Dynamic Grid Recovery</h3><p>Smart recovery logic that manages losing grids and turns drawdowns into profits.</p></div>
+    <div class="feat-card reveal"><div class="feat-glow"></div><div class="feat-icon">🎯</div><h3>Smart TP/SL</h3><p>Adaptive take profit and stop loss levels that react to live market conditions.</p></div>
+    <div class="feat-card reveal"><div class="feat-glow"></div><div class="feat-icon">📉</div><h3>Low Drawdown Strategy</h3><p>Proprietary drawdown control keeps account equity protected during volatile sessions.</p></div>
+    <div class="feat-card reveal"><div class="feat-glow"></div><div class="feat-icon">🔢</div><h3>Auto Lot Calculation</h3><p>Dynamic position sizing based on account balance and risk parameters.</p></div>
+    <div class="feat-card reveal"><div class="feat-glow"></div><div class="feat-icon">🌐</div><h3>Multi Pair Support</h3><p>Run simultaneously on Gold, EUR/USD, GBP/USD and more from a single EA.</p></div>
+    <div class="feat-card reveal"><div class="feat-glow"></div><div class="feat-icon">📰</div><h3>News Filter</h3><p>Automatically pauses trading during high-impact news events to protect capital.</p></div>
+    <div class="feat-card reveal"><div class="feat-glow"></div><div class="feat-icon">📡</div><h3>Real-Time Monitoring</h3><p>Live trade dashboard with full transparency on every position and performance metric.</p></div>
+    <div class="feat-card reveal"><div class="feat-glow"></div><div class="feat-icon">🔔</div><h3>Mobile Notifications</h3><p>Instant alerts on your phone for trade opens, closes, and critical events.</p></div>
+    <div class="feat-card reveal"><div class="feat-glow"></div><div class="feat-icon">🖥</div><h3>VPS Optimized</h3><p>Minimal resource footprint — runs smooth on any VPS configuration, 24/7.</p></div>
+  </div>
+</section>
+
+<!-- PERFORMANCE -->
+<section id="performance">
+  <div class="section-head reveal">
+    <div class="section-label">// LIVE PERFORMANCE</div>
+    <h2 class="section-title"><span style="color:var(--neon-cyan)">Verified</span> Results</h2>
+    <p class="section-sub">Real data from live accounts. No demo, no manipulation — just consistent institutional performance.</p>
+  </div>
+  <div class="perf-inner">
+    <div class="perf-stats reveal">
+      <div class="perf-stat">
+        <div class="perf-ring blue" data-pct="87">
+          <svg viewBox="0 0 120 120" width="120" height="120">
+            <circle class="bg" cx="60" cy="60" r="54"/>
+            <circle class="fg" cx="60" cy="60" r="54" stroke-dasharray="339.3" stroke-dashoffset="339.3"/>
+          </svg>
+          <div class="perf-pct">87%</div>
+        </div>
+        <p>Win Rate</p>
+      </div>
+      <div class="perf-stat">
+        <div class="perf-ring purple" data-pct="95">
+          <svg viewBox="0 0 120 120" width="120" height="120">
+            <circle class="bg" cx="60" cy="60" r="54"/>
+            <circle class="fg" cx="60" cy="60" r="54" stroke-dasharray="339.3" stroke-dashoffset="339.3"/>
+          </svg>
+          <div class="perf-pct">95%</div>
+        </div>
+        <p>Uptime</p>
+      </div>
+      <div class="perf-stat">
+        <div class="perf-ring cyan" data-pct="78">
+          <svg viewBox="0 0 120 120" width="120" height="120">
+            <circle class="bg" cx="60" cy="60" r="54"/>
+            <circle class="fg" cx="60" cy="60" r="54" stroke-dasharray="339.3" stroke-dashoffset="339.3"/>
+          </svg>
+          <div class="perf-pct">+78%</div>
+        </div>
+        <p>6-Month Growth</p>
+      </div>
+    </div>
+    <div class="chart-area reveal">
+      <div class="chart-header">
+        <h3>MONTHLY EQUITY GROWTH</h3>
+        <span class="chart-badge">+78.4% YTD</span>
+      </div>
+      <canvas id="growthChart"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="section-head reveal">
+    <div class="section-label">// LICENSING PLANS</div>
+    <h2 class="section-title">Choose Your <span style="color:var(--neon-gold)">Plan</span></h2>
+    <p class="section-sub">Flexible licensing to match your trading journey. All plans include full MT5 EA access and updates.</p>
+  </div>
+  <div class="pricing-grid">
+    <!-- Monthly -->
+    <div class="price-card reveal">
+      <div class="price-plan">Monthly Plan</div>
+      <div class="price-amount"><span>$</span>49</div>
+      <div class="price-period">per month</div>
+      <ul class="price-features">
+        <li>Full EA Access</li>
+        <li>MT5 Compatible</li>
+        <li>Updates Included</li>
+        <li>Basic Support</li>
+      </ul>
+      <a href="#payment" class="btn-buy btn-buy-outline" onclick="selectPlan('monthly')">Get Monthly</a>
+    </div>
+    <!-- 6 Month -->
+    <div class="price-card reveal">
+      <div class="price-badge">BEST VALUE</div>
+      <div class="price-plan">6-Month Plan</div>
+      <div class="price-amount"><span>$</span>149</div>
+      <div class="price-period">for 6 months — save $145</div>
+      <ul class="price-features">
+        <li>Full EA Access</li>
+        <li>MT5 Compatible</li>
+        <li>Priority Updates</li>
+        <li>VIP Support</li>
+        <li>Onboarding Call</li>
+      </ul>
+      <a href="#payment" class="btn-buy btn-buy-outline" onclick="selectPlan('sixmonth')">Get 6-Month</a>
+    </div>
+    <!-- Lifetime -->
+    <div class="price-card featured reveal">
+      <div class="price-badge">PREMIUM</div>
+      <div class="price-plan">Lifetime License</div>
+      <div class="price-amount"><span>$</span>250</div>
+      <div class="price-period">one-time payment — forever</div>
+      <ul class="price-features">
+        <li>Lifetime Full Access</li>
+        <li>All Future Updates FREE</li>
+        <li>VIP Lifetime Support</li>
+        <li>Private Community Access</li>
+        <li>Priority Onboarding</li>
+        <li>Custom Setup Assistance</li>
+      </ul>
+      <a href="#payment" class="btn-buy btn-buy-filled" onclick="selectPlan('lifetime')">Get Lifetime Access</a>
+    </div>
+  </div>
+</section>
+
+<!-- PAYMENT -->
+<section id="payment">
+  <div class="section-head reveal">
+    <div class="section-label">// SECURE CHECKOUT</div>
+    <h2 class="section-title">Complete Your <span style="color:var(--neon-cyan)">Payment</span></h2>
+    <p class="section-sub">Fast, secure crypto payment. Your license is activated within minutes.</p>
+  </div>
+  <div class="payment-box reveal">
+    <div class="payment-title">💎 CRYPTO PAYMENT CHECKOUT</div>
+    <div class="plan-select" id="planSelect">
+      <div class="plan-opt active" onclick="selectPlan('monthly')" id="opt-monthly"><span class="p-name">MONTHLY</span><span class="p-price">$49</span></div>
+      <div class="plan-opt" onclick="selectPlan('sixmonth')" id="opt-sixmonth"><span class="p-name">6 MONTHS</span><span class="p-price">$149</span></div>
+      <div class="plan-opt" onclick="selectPlan('lifetime')" id="opt-lifetime"><span class="p-name">LIFETIME</span><span class="p-price">$250</span></div>
+    </div>
+    <div class="payment-warning">
+      <span class="w-icon">⚠️</span>
+      <p><strong>Send ONLY USDT on BEP20 (BSC) Network.</strong> Sending on any other network will result in permanent loss of funds. Minimum confirmation required: 1 block.</p>
+    </div>
+    <div class="qr-box">
+      <div id="qrcode"></div>
+      <div style="text-align:center">
+        <p style="font-family:var(--font-mono);font-size:.65rem;color:var(--text-secondary);margin-bottom:.5rem;letter-spacing:.15em;">USDT (BEP20) WALLET ADDRESS</p>
+        <div class="wallet-addr" id="walletAddr">0xb3be4ce4110e59210a08c909673f6fdff340d064</div>
+      </div>
+      <button class="copy-btn" id="copyBtn" onclick="copyAddress()">📋 COPY WALLET ADDRESS</button>
+    </div>
+    <div class="payment-steps">
+      <div class="payment-step"><div class="step-num">1</div><p>Select your plan above and note the amount to send.</p></div>
+      <div class="payment-step"><div class="step-num">2</div><p>Open your Binance or wallet app and send <strong>exact USDT on BEP20</strong> to the address above.</p></div>
+      <div class="payment-step"><div class="step-num">3</div><p>Take a screenshot of the transaction confirmation.</p></div>
+      <div class="payment-step"><div class="step-num">4</div><p>Send the screenshot to our Telegram — your EA license will be activated within minutes.</p></div>
+    </div>
+    <a href="https://t.me/DarkvensSupport" target="_blank" class="tg-activate-btn">✈ Send Payment Proof</a>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="section-head reveal">
+    <div class="section-label">// CLIENT REVIEWS</div>
+    <h2 class="section-title">What Traders Are <span style="color:var(--neon-purple)">Saying</span></h2>
+    <p class="section-sub">Real reviews from verified users across the globe.</p>
+  </div>
+  <div class="testi-grid">
+    <div class="testi-card reveal">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"Best EA I've ever used. The grid recovery is insane — turned a losing week into profit within 3 days. Absolutely worth every dollar."</p>
+      <div class="testi-author"><div class="testi-avatar">AK</div><div><div class="testi-name">Ahmed K.</div><div class="testi-loc">Dubai, UAE</div></div></div>
+    </div>
+    <div class="testi-card reveal">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"Very smooth recovery system. I've tried 6 different EAs and this one blows them all out of the water. Consistent profits every single month."</p>
+      <div class="testi-author"><div class="testi-avatar">MR</div><div><div class="testi-name">Marco R.</div><div class="testi-loc">Milan, Italy</div></div></div>
+    </div>
+    <div class="testi-card reveal">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"Consistent profits every month — I went from skeptical to a lifetime member in just 30 days. The support team is elite too."</p>
+      <div class="testi-author"><div class="testi-avatar">JL</div><div><div class="testi-name">James L.</div><div class="testi-loc">London, UK</div></div></div>
+    </div>
+    <div class="testi-card reveal">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"Perfect for busy traders like me. I set it up on VPS and just check results every morning. It's made trading completely passive income."</p>
+      <div class="testi-author"><div class="testi-avatar">SF</div><div><div class="testi-name">Sara F.</div><div class="testi-loc">Toronto, Canada</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SOCIAL -->
+<section id="social">
+  <div class="section-head reveal">
+    <div class="section-label">// JOIN THE COMMUNITY</div>
+    <h2 class="section-title">Follow & <span style="color:var(--neon-blue)">Connect</span></h2>
+    <p class="section-sub">Join thousands of traders following live signals, results and updates.</p>
+  </div>
+  <div class="social-grid reveal">
+    <a href="#" class="soc-btn soc-instagram">📸 Instagram</a>
+    <a href="#" class="soc-btn soc-tiktok">🎵 TikTok</a>
+    <a href="#" class="soc-btn soc-youtube">▶ YouTube</a>
+    <a href="https://t.me/darkvensea" target="_blank" class="soc-btn soc-telegram">✈ Telegram</a>
+    <a href="#" class="soc-btn soc-discord">💬 Discord</a>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="section-head reveal">
+    <div class="section-label">// FREQUENTLY ASKED</div>
+    <h2 class="section-title">Got <span style="color:var(--neon-blue)">Questions?</span></h2>
+    <p class="section-sub">Everything you need to know before getting started.</p>
+  </div>
+  <div class="faq-inner">
+    <div class="faq-item reveal">
+      <div class="faq-q" onclick="toggleFaq(this)">Does it work on MT5? <span class="faq-icon">+</span></div>
+      <div class="faq-a">Yes. DarkvensAIGridEA is exclusively built for MetaTrader 5. It will not work on MT4. After purchase, you'll receive the .ex5 file and a complete installation guide.</div>
+    </div>
+    <div class="faq-item reveal">
+      <div class="faq-q" onclick="toggleFaq(this)">Is it beginner friendly? <span class="faq-icon">+</span></div>
+      <div class="faq-a">Absolutely. No trading experience is needed. Simply install the EA on your MT5 chart, enter your license key, and it handles everything automatically. Our support team is available to assist with setup.</div>
+    </div>
+    <div class="faq-item reveal">
+      <div class="faq-q" onclick="toggleFaq(this)">Which broker is recommended? <span class="faq-icon">+</span></div>
+      <div class="faq-a">We recommend using a low-spread ECN broker such as ICMarkets, Pepperstone, Exness, or FP Markets. A good broker with tight spreads significantly improves performance, especially on Gold (XAUUSD).</div>
+    </div>
+    <div class="faq-item reveal">
+      <div class="faq-q" onclick="toggleFaq(this)">Does it need a VPS? <span class="faq-icon">+</span></div>
+      <div class="faq-a">A VPS is highly recommended for 24/7 uninterrupted trading. If your computer is off, the EA stops. We recommend VPS services like Contabo, Vultr, or Forex VPS providers. We can assist you with VPS setup.</div>
+    </div>
+    <div class="faq-item reveal">
+      <div class="faq-q" onclick="toggleFaq(this)">Can I use it on funded accounts? <span class="faq-icon">+</span></div>
+      <div class="faq-a">Yes, many of our clients use DarkvensAIGridEA on funded accounts from prop firms like FTMO, The Funded Trader, and MyForexFunds. Ensure the prop firm allows automated trading (EAs) before use.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <h2>DARKVENS<span>AI</span>GRIDEA</h2>
+        <p>Next-generation AI-powered grid trading system for MetaTrader 5. Automated. Institutional. Precise.</p>
+        <div class="footer-social">
+          <a href="#" class="fsoc">📸</a>
+          <a href="#" class="fsoc">🎵</a>
+          <a href="#" class="fsoc">▶</a>
+          <a href="https://t.me/darkvensea" target="_blank" class="fsoc">✈</a>
+          <a href="#" class="fsoc">💬</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="#about">About</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#performance">Performance</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#payment">Buy Now</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="https://t.me/darkvensea" target="_blank">Telegram Support</a></li>
+          <li><a href="#">Setup Guide</a></li>
+          <li><a href="#">VPS Setup</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="#">Risk Disclaimer</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Refund Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2025 DarkvensAIGridEA. All rights reserved.</p>
+      <p class="footer-disclaimer">⚠ Risk Disclaimer: Trading foreign exchange and CFDs on margin carries a high level of risk and may not be suitable for all investors. Past performance is not indicative of future results. You could lose some or all of your invested capital. Do not trade with money you cannot afford to lose. DarkvensAIGridEA is a software tool; no profit is guaranteed.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ── CURSOR ──
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+const light = document.getElementById('mouse-light');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+  ring.style.left = e.clientX + 'px';
+  ring.style.top = e.clientY + 'px';
+  light.style.left = e.clientX + 'px';
+  light.style.top = e.clientY + 'px';
+});
+document.querySelectorAll('a,button,.faq-q,.plan-opt,.about-item,.feat-card,.price-card').forEach(el => {
+  el.addEventListener('mouseenter', () => { ring.style.width='60px'; ring.style.height='60px'; });
+  el.addEventListener('mouseleave', () => { ring.style.width='36px'; ring.style.height='36px'; });
+});
+
+// ── LOADER ──
+window.addEventListener('load', () => {
+  setTimeout(() => { document.getElementById('loader').classList.add('hide'); }, 2600);
+});
+
+// ── NAV SCROLL ──
+window.addEventListener('scroll', () => {
+  document.getElementById('mainNav').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// ── MOBILE MENU ──
+function openMobileMenu() { document.getElementById('mobileMenu').classList.add('open'); }
+function closeMobileMenu() { document.getElementById('mobileMenu').classList.remove('open'); }
+
+// ── PARTICLES ──
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+for (let i = 0; i < 80; i++) {
+  particles.push({
+    x: Math.random() * 2000, y: Math.random() * 1200,
+    vx: (Math.random() - .5) * .3, vy: (Math.random() - .5) * .3,
+    r: Math.random() * 1.5 + .3,
+    color: Math.random() > .5 ? '#00d4ff' : '#9d00ff',
+    alpha: Math.random() * .4 + .1
+  });
+}
+function drawParticles() {
+  ctx.clearRect(0, 0, W, H);
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+    if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = p.alpha;
+    ctx.fill();
+  });
+  // connect close particles
+  ctx.globalAlpha = 1;
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y;
+      const d = Math.sqrt(dx*dx + dy*dy);
+      if (d < 120) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(0,212,255,${.06 * (1 - d/120)})`;
+        ctx.lineWidth = .5;
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+// ── CANDLES BG ──
+const candlesCont = document.getElementById('candlesBg');
+const heights = [80,50,120,70,160,90,140,60,180,100,130,75,110,85,150,65,170,95,125,55];
+heights.forEach((h, i) => {
+  const c = document.createElement('div');
+  c.className = 'candle ' + (Math.random() > .4 ? 'bull' : 'bear');
+  const wick = document.createElement('div');
+  wick.className = 'candle-wick';
+  wick.style.height = (h * .3) + 'px';
+  const body = document.createElement('div');
+  body.className = 'candle-body';
+  body.style.height = h + 'px';
+  body.style.animationDelay = (i * .15) + 's';
+  c.appendChild(wick);
+  c.appendChild(body);
+  candlesCont.appendChild(c);
+});
+
+// ── COUNTER ANIM ──
+function animateCount(el) {
+  const target = parseInt(el.dataset.count);
+  let cur = 0;
+  const step = target / 60;
+  const id = setInterval(() => {
+    cur += step;
+    if (cur >= target) { el.textContent = target + (target === 87 ? '%' : target === 5 ? '%' : target === 24 ? '/7' : '+'); clearInterval(id); }
+    else { el.textContent = Math.floor(cur) + (target === 87 ? '%' : target === 5 ? '%' : target === 24 ? '/7' : '+'); }
+  }, 16);
+}
+const counters = document.querySelectorAll('[data-count]');
+const countObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { animateCount(e.target); countObs.unobserve(e.target); } });
+}, { threshold: .5 });
+counters.forEach(c => countObs.observe(c));
+
+// ── SCROLL REVEAL ──
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), (i % 4) * 80);
+      revealObs.unobserve(e.target);
+    }
+  });
+}, { threshold: .1 });
+document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+// ── PERFORMANCE RINGS ──
+function animateRings() {
+  document.querySelectorAll('.perf-ring').forEach(ring => {
+    const pct = parseInt(ring.dataset.pct);
+    const circ = 339.3;
+    const offset = circ - (pct / 100) * circ;
+    ring.querySelector('.fg').style.strokeDashoffset = offset;
+  });
+}
+const perfObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { animateRings(); perfObs.disconnect(); } });
+}, { threshold: .3 });
+const perfSection = document.getElementById('performance');
+if (perfSection) perfObs.observe(perfSection);
+
+// ── GROWTH CHART ──
+function drawChart() {
+  const canvas = document.getElementById('growthChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth * window.devicePixelRatio;
+  canvas.height = 220 * window.devicePixelRatio;
+  ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+  const W = canvas.offsetWidth, H = 220;
+  const data = [100, 108, 115, 112, 124, 132, 129, 145, 158, 153, 167, 178];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const min = Math.min(...data) - 5, max = Math.max(...data) + 5;
+  const toX = i => 50 + i * ((W - 70) / (data.length - 1));
+  const toY = v => H - 40 - ((v - min) / (max - min)) * (H - 70);
+  // grid lines
+  ctx.strokeStyle = 'rgba(0,212,255,0.06)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = 20 + i * ((H - 60) / 4);
+    ctx.beginPath(); ctx.moveTo(50, y); ctx.lineTo(W - 20, y); ctx.stroke();
+  }
+  // area fill
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, 'rgba(0,212,255,0.18)');
+  grad.addColorStop(1, 'rgba(0,212,255,0)');
+  ctx.beginPath();
+  ctx.moveTo(toX(0), toY(data[0]));
+  for (let i = 1; i < data.length; i++) {
+    const cx = (toX(i-1) + toX(i)) / 2;
+    ctx.bezierCurveTo(cx, toY(data[i-1]), cx, toY(data[i]), toX(i), toY(data[i]));
+  }
+  ctx.lineTo(toX(data.length-1), H - 40);
+  ctx.lineTo(toX(0), H - 40);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+  // line
+  const lineGrad = ctx.createLinearGradient(0, 0, W, 0);
+  lineGrad.addColorStop(0, '#9d00ff');
+  lineGrad.addColorStop(.5, '#00d4ff');
+  lineGrad.addColorStop(1, '#00ffea');
+  ctx.beginPath();
+  ctx.moveTo(toX(0), toY(data[0]));
+  for (let i = 1; i < data.length; i++) {
+    const cx = (toX(i-1) + toX(i)) / 2;
+    ctx.bezierCurveTo(cx, toY(data[i-1]), cx, toY(data[i]), toX(i), toY(data[i]));
+  }
+  ctx.strokeStyle = lineGrad;
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  // dots & labels
+  data.forEach((v, i) => {
+    ctx.beginPath();
+    ctx.arc(toX(i), toY(v), 4, 0, Math.PI*2);
+    ctx.fillStyle = '#00d4ff';
+    ctx.fill();
+    ctx.strokeStyle = '#010109';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(120,180,200,0.7)';
+    ctx.font = '10px Rajdhani';
+    ctx.textAlign = 'center';
+    ctx.fillText(months[i], toX(i), H - 10);
+  });
+  // y labels
+  ctx.fillStyle = 'rgba(120,180,200,0.5)';
+  ctx.font = '10px Space Mono';
+  ctx.textAlign = 'right';
+  for (let i = 0; i <= 4; i++) {
+    const val = Math.round(min + (i/4) * (max - min));
+    const y = H - 40 - (i/4) * (H - 70);
+    ctx.fillText('+' + (val - 100) + '%', 42, y + 4);
+  }
+}
+
+window.addEventListener('load', () => { setTimeout(drawChart, 200); });
+window.addEventListener('resize', drawChart);
+
+// ── QR CODE ──
+window.addEventListener('load', () => {
+  const wallet = '0xb3be4ce4110e59210a08c909673f6fdff340d064';
+  try {
+    new QRCode(document.getElementById('qrcode'), {
+      text: wallet, width: 160, height: 160,
+      colorDark: '#000000', colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  } catch(e) {
+    // fallback
+    document.getElementById('qrcode').innerHTML = '<div style="width:160px;height:160px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:.6rem;color:#000;text-align:center;padding:8px;border-radius:8px">QR Code<br>0xb3be4ce...d064</div>';
+  }
+});
+
+// ── COPY ADDRESS ──
+function copyAddress() {
+  const addr = '0xb3be4ce4110e59210a08c909673f6fdff340d064';
+  navigator.clipboard.writeText(addr).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✅ ADDRESS COPIED!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '📋 COPY WALLET ADDRESS'; btn.classList.remove('copied'); }, 2500);
+  });
+}
+
+// ── PLAN SELECT ──
+function selectPlan(plan) {
+  ['monthly','sixmonth','lifetime'].forEach(p => {
+    document.getElementById('opt-' + p)?.classList.remove('active');
+  });
+  document.getElementById('opt-' + plan)?.classList.add('active');
+  const prices = { monthly: '$49', sixmonth: '$149', lifetime: '$250' };
+  document.getElementById('walletAddr').setAttribute('data-plan', prices[plan] || '');
+  // scroll to payment
+  document.getElementById('payment').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ── FAQ ──
+function toggleFaq(el) {
+  const item = el.parentElement;
+  const wasOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(f => f.classList.remove('open'));
+  if (!wasOpen) item.classList.add('open');
+}
+
+// ── SCROLL HELPER ──
+function scrollTo(target) {
+  document.querySelector(target)?.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
